@@ -42,6 +42,29 @@ h1 { margin: 0; font-size: 22px; line-height: 1.2; }
 #msg { padding: 60px 16px; text-align: center; color: #5a636d; }
 #msg h2 { margin: 0 0 6px; color: #1b1f24; font-size: 20px; }
 #msg button { margin-top: 14px; padding: 10px 20px; border: none; border-radius: 8px; background: #007a33; color: #fff; font-weight: 600; }
+@media (hover: hover) {
+  .word:hover span:first-child, .src:hover { text-decoration: underline; }
+  .word:hover .say, .say:hover { background: #007a33; color: #fff; }
+}
+/* Máy tính, máy tính bảng nằm ngang: từ bên trái, câu bên phải như trang Sổ từ trong extension */
+@media (min-width: 760px) {
+  body { max-width: 980px; padding: 28px 20px 60px; }
+  header { gap: 14px; margin: 0 0 18px; }
+  header img { width: 52px; height: 52px; }
+  h1 { font-size: 26px; }
+  #sum { font-size: 16px; }
+  #hint { margin: 0 0 14px; font-size: 15px; }
+  .group { margin-bottom: 26px; contain-intrinsic-size: auto 1000px; }
+  .head { padding: 12px 18px; }
+  .head h2 { font-size: 17px; }
+  .row { display: grid; grid-template-columns: 250px 1fr; gap: 24px; padding: 14px 18px; }
+  .word { min-height: 34px; }
+  .line { margin-top: 3px; }
+  .en { flex: 0 1 auto; }
+  .say { width: 32px; height: 32px; }
+  .line .say { width: 26px; height: 26px; }
+  .line .say svg { width: 15px; height: 15px; }
+}
 footer { margin-top: 24px; text-align: center; font-size: 13px; color: #6a737d; }
 footer a { color: inherit; }
 </style>
@@ -110,14 +133,15 @@ footer a { color: inherit; }
 
   function row(w) {
     const r = mk('div', 'row');
-    const b = r.appendChild(mk('button', 'word'));
+    const left = r.appendChild(mk('div')), right = r.appendChild(mk('div'));
+    const b = left.appendChild(mk('button', 'word'));
     b.append(mk('span', '', w.w));
     if (canSpeak) b.appendChild(mk('span', 'say')).appendChild(icon());
     b.addEventListener('click', () => say(w.w, b));
-    if (w.m) r.appendChild(mk('div', 'main', w.m));
-    if (w.a && w.a.length) r.appendChild(mk('div', 'alts', 'Nghĩa khác: ' + w.a.join(', ')));
+    if (w.m) left.appendChild(mk('div', 'main', w.m));
+    if (w.a && w.a.length) left.appendChild(mk('div', 'alts', 'Nghĩa khác: ' + w.a.join(', ')));
     if (w.s) {
-      const line = r.appendChild(mk('div', 'line'));
+      const line = right.appendChild(mk('div', 'line'));
       line.appendChild(sentence(w.s, w.w));
       if (canSpeak) {
         const s = line.appendChild(mk('button', 'say'));
@@ -126,9 +150,9 @@ footer a { color: inherit; }
         s.addEventListener('click', () => say(w.s, s));
       }
     }
-    if (w.t) r.appendChild(mk('div', 'tr', w.t));
+    if (w.t) right.appendChild(mk('div', 'tr', w.t));
     if (/^[\w-]{11}$/.test(w.v)) {
-      const a = r.appendChild(mk('a', 'src', '▶ ' + (w.h || 'Xem lại trong video')));
+      const a = right.appendChild(mk('a', 'src', '▶ ' + (w.h || 'Xem lại trong video')));
       a.href = 'https://www.youtube.com/watch?v=' + w.v + '&t=' + (parseInt(w.c, 10) || 0) + 's';
       a.target = '_blank';
       a.rel = 'noopener';
@@ -152,7 +176,7 @@ footer a { color: inherit; }
     const hint = $('#hint');
     hint.hidden = !words.length;
     hint.classList.toggle('warn', !canSpeak);
-    hint.textContent = canSpeak ? 'Chạm vào từ hoặc biểu tượng loa để nghe.' : 'Trình duyệt này không đọc được. Hãy mở link bằng Chrome hoặc Safari để nghe phát âm.';
+    hint.textContent = canSpeak ? 'Bấm vào từ hoặc biểu tượng loa để nghe.' : 'Trình duyệt này không đọc được. Hãy mở link bằng Chrome hoặc Safari để nghe phát âm.';
   }
 
   function message(title, text, retry) {
@@ -197,7 +221,7 @@ footer a { color: inherit; }
       render(words, book.fields.updated.timestampValue);
       shown = key;
       if (words.length) $('#msg').hidden = true;
-      else message('Chưa có từ nào', 'Từ mới lưu trên máy tính sẽ hiện ở đây.');
+      else message('Chưa có từ nào', 'Từ mới lưu sẽ hiện ở đây.');
     } catch (e) {
       if (mine !== run) return;
       if (e.status === 404) {
