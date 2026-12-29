@@ -176,7 +176,7 @@ footer a { color: inherit; }
     const id = location.hash.slice(1);
     const mine = ++run;
     lastTry = Date.now();
-    if (!/^[\w-]{22}$/.test(id)) {
+    if (!/^[\w-]{10,22}$/.test(id)) {
       $('#list').replaceChildren(); $('#sum').textContent = ''; $('#hint').hidden = true; shown = '';
       message('Link chưa đầy đủ', 'Hãy sao chép lại toàn bộ link, hoặc quét lại mã QR.');
       return;
